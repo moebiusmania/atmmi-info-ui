@@ -12,6 +12,7 @@ the full architecture notes.
 | `./atmmi-info-ui`               | Serve on `$PORT` (or `-addr`), default `:3000`                          |
 | `gofmt -l . && go vet ./...`    | Format and vet checks                                                   |
 | `go test ./...`                 | Unit tests (data parsing, JS-compat helpers, view logic, template)      |
+| `docker compose up -d --build`   | Container on `127.0.0.1:3201` (distroless, non-root, read-only)         |
 
 CI: push to `main` runs gofmt → `go vet` → `go test`; pull requests also run `go build`.
 

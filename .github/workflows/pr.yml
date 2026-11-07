@@ -24,3 +24,6 @@ jobs:
 
       - name: Build
         run: go build -o atmmi-info-ui .
+
+      - name: Build container image
+        run: docker build -t atmmi-info-ui:ci .

@@ -1,0 +1,14 @@
+.git
+.github
+.vscode
+*.log
+.env
+.env.*
+coverage
+atmmi-info-ui
+Dockerfile
+compose.yaml
+README.md
+LICENSE
+CLAUDE.md
+AGENTS.md

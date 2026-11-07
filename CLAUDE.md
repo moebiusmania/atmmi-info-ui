@@ -9,7 +9,8 @@ weather, air quality), built as a single **Go** server: standard library `net/ht
 self-contained binary (templates, CSS and `static/` are embedded via `//go:embed` in `main.go`). UI
 copy is Italian (`<html lang="it-IT">`). Deployed on Render as a native Go web service
 (https://atmmi-info-ui.onrender.com). It was ported from a Deno/Fresh app and keeps its output
-(HTML, CSS and JSON API responses) identical.
+(HTML, CSS and JSON API responses) identical. It is also packaged as a distroless container:
+`docker compose up -d --build` publishes it on `127.0.0.1:3201`.
 
 ## Commands
 

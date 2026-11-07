@@ -69,6 +69,38 @@ go run . -dev
 Open [http://localhost:3000](http://localhost:3000). The server listens on all interfaces, so it is
 also reachable from your local network.
 
+## Docker
+
+Build and run the app in an isolated container (distroless runtime, non-root, read-only filesystem,
+no Linux capabilities):
+
+```
+docker compose up -d --build
+docker compose ps          # wait for "healthy"
+```
+
+Open [http://127.0.0.1:3201](http://127.0.0.1:3201). The app listens on port `3000` inside the
+container; the published address is configurable:
+
+| Variable       | Default         | Description                                    |
+| -------------- | --------------- | ---------------------------------------------- |
+| `ATMMI_BIND`   | `127.0.0.1`     | Host interface to publish on (`0.0.0.0` = LAN) |
+| `ATMMI_PORT`   | `3201`          | Host port                                      |
+| `ATMMI_SUBNET` | `172.29.0.0/24` | Dedicated bridge subnet                        |
+
+The image is a CGO-free static binary on `gcr.io/distroless/static-debian13:nonroot`, so it can also
+be run without Compose:
+
+```
+docker build -t atmmi-info-ui .
+docker run --rm -p 127.0.0.1:3201:3000 \
+  --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  atmmi-info-ui
+```
+
+The PWA service worker requires a secure context (HTTPS or `localhost`); when exposing the container
+beyond your machine, put it behind a TLS-terminating reverse proxy. `docker compose down` stops it.
+
 ## Development
 
 Upstream ATM / giromilano endpoints may require a permissive TLS client for certificate
