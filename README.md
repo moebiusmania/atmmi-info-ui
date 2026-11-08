@@ -93,6 +93,9 @@ docker run --rm -p 127.0.0.1:3201:3000 \
   atmmi-info-ui
 ```
 
+Both base images are pinned by digest in the `Dockerfile`; to update them, bump the tag and
+replace the digest with the one `docker pull <image:tag>` prints.
+
 The PWA service worker requires a secure context (HTTPS or `localhost`); when exposing the container
 beyond your machine, put it behind a TLS-terminating reverse proxy. `docker compose down` stops it.
 

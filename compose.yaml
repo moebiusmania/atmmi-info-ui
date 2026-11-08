@@ -9,10 +9,10 @@ services:
     environment:
       PORT: "3000"
       TZ: UTC
+      # Soft limit below mem_limit: the Go GC works harder before the container gets OOM-killed.
+      GOMEMLIMIT: 100MiB
     user: "65532:65532"
     read_only: true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
     cap_drop:
       - ALL
     security_opt:
