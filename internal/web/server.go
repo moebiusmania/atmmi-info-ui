@@ -98,7 +98,7 @@ func (s *server) secure(next http.Handler) http.Handler {
 		if b, err := s.load(); err == nil {
 			h.Set("Content-Security-Policy", b.csp)
 		}
-		// Behind a TLS-terminating proxy (Render) the original scheme is in X-Forwarded-Proto.
+		// Behind a TLS-terminating reverse proxy the original scheme is in X-Forwarded-Proto.
 		if r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https" {
 			h.Set("Strict-Transport-Security", "max-age=31536000")
 		}
