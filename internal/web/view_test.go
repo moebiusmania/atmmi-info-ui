@@ -62,7 +62,7 @@ func TestJSXWhitespace(t *testing.T) {
 
 func render(t *testing.T, d data.DashboardData) string {
 	t.Helper()
-	tmpl, err := parseTemplates(os.DirFS("../../templates"))
+	tmpl, _, err := parseTemplates(os.DirFS("../../templates"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -35,18 +35,24 @@ logic of the old Preact components: tones, badges, tiles, alert/date splitting) 
 `templates/index.html` renders either the data or the error message per section — one failing
 upstream must not break the page. The only client-side JS is inline in the template: the theme
 switcher (sets `html[data-theme]`, persisted in `localStorage` as `atmmi-theme`) and the service
-worker registration.
+worker registration. `server.secure` sets the security headers on every response; the CSP allows
+those inline scripts by SHA-256 hash, computed from the template at load time, so inline scripts
+must not contain template actions.
 
 **Data layer (`internal/data`).** One file per upstream source; each exports a `Get*(ctx)` function
 shared by the dashboard loader and the matching JSON endpoint (`jsonHandler(data.GetX)` in
-`server.go`). `GetV2Statuses` (giromilano JSON API) backs `/api/status` but is not shown on the
+`server.go`). Every getter is backed by a `cache` (`fetch.go`): results are reused for a TTL (30 s
+transit, 5 min weather, 10 min air, 15 s after an error) and concurrent callers share one fetch,
+so visitors never multiply upstream requests. Cached values are shared — don't mutate them. The
+ATM homepage is fetched and parsed once (`atmHome` in `news.go`) for metro status, traffic and
+news. `GetV2Statuses` (giromilano JSON API) backs `/api/status` but is not shown on the
 dashboard; the dashboard uses the scraped `GetV1Statuses`.
 
-**Upstream HTTP.** `internal/atm` exposes `GetPage()` (ATM homepage HTML) and `GetAPI()`
-(giromilano JSON); both use a client with `InsecureSkipVerify` because of legacy upstream
-certificates — keep that client scoped to these hosts only. Surface alerts (`alert.atm.it`),
-weather (Open-Meteo, no key) and air quality (ARPA Lombardia via the dati.lombardia.it Socrata API)
-use the normal client in `internal/data/fetch.go`. Every request sends `atm.UserAgent`: www.atm.it
+**Upstream HTTP.** All upstream requests go through `atm.Get`/`atm.GetJSON` (`internal/atm`), with
+`GetPage()` (ATM homepage HTML) and `GetAPI()` (giromilano JSON) on top. TLS certificates are
+verified for every host, and bodies are capped at `atm.MaxBodySize`. Surface alerts
+(`alert.atm.it`), weather (Open-Meteo, no key) and air quality (ARPA Lombardia via the
+dati.lombardia.it Socrata API) use the same client. Every request sends `atm.UserAgent`: www.atm.it
 answers HTTP 500 to Go's default User-Agent. `air.go` hardcodes the Milan ARPA sensor IDs and
 averages them per pollutant; NO₂/O₃ are hourly, PM10/PM2.5 are previous-day daily averages.
 

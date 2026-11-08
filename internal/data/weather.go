@@ -153,6 +153,10 @@ func ToWeather(data OpenMeteoResponse) Weather {
 
 // GetWeather fetches the current weather and the next hours forecast for Milan from Open-Meteo.
 func GetWeather(ctx context.Context) (Weather, error) {
+	return weather.get(ctx)
+}
+
+var weather = newCache(weatherTTL, func(ctx context.Context) (Weather, error) {
 	params := url.Values{
 		"latitude":       {strconv.FormatFloat(latitude, 'f', -1, 64)},
 		"longitude":      {strconv.FormatFloat(longitude, 'f', -1, 64)},
@@ -168,4 +172,4 @@ func GetWeather(ctx context.Context) (Weather, error) {
 		return Weather{}, err
 	}
 	return ToWeather(data), nil
-}
+})

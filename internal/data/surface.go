@@ -21,13 +21,17 @@ var separator = regexp.MustCompile(`^-+$`)
 
 // GetSurfaceAlerts fetches the surface lines alerts, one string per paragraph.
 func GetSurfaceAlerts(ctx context.Context) ([]string, error) {
+	return surfaceAlerts.get(ctx)
+}
+
+var surfaceAlerts = newCache(transitTTL, func(ctx context.Context) ([]string, error) {
 	var data alertAPIResponse
 	url := fmt.Sprintf("https://alert.atm.it/it?%d", rand.IntN(1000))
 	if err := getJSON(ctx, url, "surface", &data); err != nil {
 		return nil, err
 	}
 	return ParseAlerts(data.AlertText)
-}
+})
 
 // ParseAlerts extracts the non-empty paragraphs of the alert HTML.
 func ParseAlerts(html string) ([]string, error) {

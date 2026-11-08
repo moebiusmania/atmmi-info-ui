@@ -14,6 +14,10 @@ func ParseNews(selector, html string) ([]News, error) {
 	if err != nil {
 		return nil, err
 	}
+	return parseLinks(doc, selector), nil
+}
+
+func parseLinks(doc *goquery.Document, selector string) []News {
 	items := []News{}
 	doc.Find(selector).Each(func(_ int, item *goquery.Selection) {
 		items = append(items, News{
@@ -21,7 +25,7 @@ func ParseNews(selector, html string) ([]News, error) {
 			Text: jsutil.Trim(item.Text()),
 		})
 	})
-	return items, nil
+	return items
 }
 
 // GetLine extracts the metro line label (M1, M2, etc..) from the title of the row's image.

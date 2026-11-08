@@ -103,10 +103,6 @@ beyond your machine, put it behind a TLS-terminating reverse proxy. `docker comp
 
 ## Development
 
-Upstream ATM / giromilano endpoints may require a permissive TLS client for certificate
-compatibility. This app skips certificate verification for those fetches only (see
-`internal/atm/fetch.go` and the [Nuxt TLS discussion](https://github.com/nuxt/nuxt/issues/21609)).
-
 Run the checks and tests:
 
 ```

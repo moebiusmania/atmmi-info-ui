@@ -18,6 +18,10 @@ type status struct {
 
 // GetV2Statuses fetches the metro lines status from the giromilano JSON API.
 func GetV2Statuses(ctx context.Context) ([]MetroLineStatusV2, error) {
+	return v2Statuses.get(ctx)
+}
+
+var v2Statuses = newCache(transitTTL, func(ctx context.Context) ([]MetroLineStatusV2, error) {
 	var data []status
 	if err := atm.GetAPI(ctx, "sm", &data); err != nil {
 		return nil, err
@@ -35,4 +39,4 @@ func GetV2Statuses(ctx context.Context) ([]MetroLineStatusV2, error) {
 		items = append(items, MetroLineStatusV2{Line: item.DescrizioneField, Directions: directions})
 	}
 	return items, nil
-}
+})

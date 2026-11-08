@@ -23,8 +23,10 @@ CI: push to `main` runs gofmt → `go vet` → `go test`; pull requests also run
 - **Page**: `templates/index.html` + `internal/web/view.go` (view logic per card).
 - **API**: `/api/{service,status,v1/status,traffic,news,surface,weather,air}` — JSON from the
   `internal/data` getters.
-- **Upstream HTTP**: `internal/atm` uses a client with `InsecureSkipVerify` for `www.atm.it` and
-  `giromilano.atm.it` (legacy TLS). Surface alerts, weather and air quality use the normal client.
-  All requests send `atm.UserAgent` (ATM rejects Go's default User-Agent).
+- **Upstream HTTP**: every request goes through `atm.Get`/`atm.GetJSON` (verified TLS, body size
+  cap) and sends `atm.UserAgent` (ATM rejects Go's default User-Agent). The `internal/data` getters
+  are cached (`fetch.go`), so traffic upstream does not grow with visitors.
+- **Security headers**: `server.secure` in `internal/web/server.go`; the CSP hashes the template's
+  inline scripts, which must stay free of template actions.
 - **HTML parsing**: goquery in `internal/data/parser.go` and data modules.
 - **JS compatibility**: `internal/jsutil` (trim, rounding, number parsing, URL resolution).

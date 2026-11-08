@@ -140,6 +140,10 @@ func SummarizeReadings(rows []ArpaRow) []PollutantReading {
 
 // GetAirQuality fetches the latest ARPA readings for the Milan stations.
 func GetAirQuality(ctx context.Context) ([]PollutantReading, error) {
+	return airQuality.get(ctx)
+}
+
+var airQuality = newCache(airTTL, func(ctx context.Context) ([]PollutantReading, error) {
 	// PM values are published once a day for the previous day: look back a few days.
 	since := time.Now().UTC().Add(-3 * 24 * time.Hour).Format("2006-01-02T15:04:05")
 	var ids []string
@@ -159,4 +163,4 @@ func GetAirQuality(ctx context.Context) ([]PollutantReading, error) {
 		return nil, err
 	}
 	return SummarizeReadings(rows), nil
-}
+})

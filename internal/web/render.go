@@ -1,8 +1,12 @@
 package web
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
+	"fmt"
 	"html/template"
 	"io/fs"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -50,10 +54,39 @@ func jsxWhitespace(src string) string {
 	return b.String()
 }
 
-func parseTemplates(fsys fs.FS) (*template.Template, error) {
-	src, err := fs.ReadFile(fsys, "index.html")
+var inlineScript = regexp.MustCompile(`(?s)<script>(.*?)</script>`)
+
+// parseTemplates parses index.html and returns the CSP hash sources ('sha256-...') of its inline
+// scripts, which must therefore be static text.
+func parseTemplates(fsys fs.FS) (*template.Template, []string, error) {
+	raw, err := fs.ReadFile(fsys, "index.html")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return template.New("index.html").Funcs(funcs).Parse(jsxWhitespace(string(src)))
+	src := jsxWhitespace(string(raw))
+	var hashes []string
+	for _, m := range inlineScript.FindAllStringSubmatch(src, -1) {
+		if strings.Contains(m[1], "{{") {
+			return nil, nil, fmt.Errorf("index.html: inline scripts cannot contain template actions (CSP hash)")
+		}
+		sum := sha256.Sum256([]byte(m[1]))
+		hashes = append(hashes, "'sha256-"+base64.StdEncoding.EncodeToString(sum[:])+"'")
+	}
+	tmpl, err := template.New("index.html").Funcs(funcs).Parse(src)
+	return tmpl, hashes, err
+}
+
+// contentSecurityPolicy allows only same-origin resources, the given inline script hashes and the
+// metro map image. Inline styles stay allowed for the style="--i: ..." animation attributes.
+func contentSecurityPolicy(scriptHashes []string) string {
+	return strings.Join([]string{
+		"default-src 'self'",
+		strings.Join(append([]string{"script-src 'self'"}, scriptHashes...), " "),
+		"style-src 'self' 'unsafe-inline'",
+		"img-src 'self' https://giromilano.atm.it",
+		"object-src 'none'",
+		"base-uri 'none'",
+		"form-action 'none'",
+		"frame-ancestors 'none'",
+	}, "; ")
 }

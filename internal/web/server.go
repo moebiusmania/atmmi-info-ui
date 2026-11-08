@@ -46,6 +46,7 @@ type Options struct {
 
 type build struct {
 	tmpl *template.Template
+	csp  string
 	css  stylesheet
 	logo string
 }
@@ -83,7 +84,26 @@ func New(opts Options) (http.Handler, error) {
 	mux.Handle("GET /api/v1/status", jsonHandler(data.GetV1Statuses))
 	mux.HandleFunc("GET /api/service", service)
 	mux.HandleFunc("GET /", s.static)
-	return mux, nil
+	return s.secure(mux), nil
+}
+
+// secure sets the security headers on every response.
+func (s *server) secure(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		h.Set("Cross-Origin-Opener-Policy", "same-origin")
+		if b, err := s.load(); err == nil {
+			h.Set("Content-Security-Policy", b.csp)
+		}
+		// Behind a TLS-terminating proxy (Render) the original scheme is in X-Forwarded-Proto.
+		if r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https" {
+			h.Set("Strict-Transport-Security", "max-age=31536000")
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // load parses the templates and builds the stylesheet.
@@ -91,7 +111,7 @@ func (s *server) load() (*build, error) {
 	if s.build != nil {
 		return s.build, nil
 	}
-	tmpl, err := parseTemplates(s.opts.Templates)
+	tmpl, scripts, err := parseTemplates(s.opts.Templates)
 	if err != nil {
 		return nil, err
 	}
@@ -103,7 +123,7 @@ func (s *server) load() (*build, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &build{tmpl: tmpl, css: css, logo: "/logo.svg?v=" + hash(logo)[:16]}, nil
+	return &build{tmpl: tmpl, csp: contentSecurityPolicy(scripts), css: css, logo: "/logo.svg?v=" + hash(logo)[:16]}, nil
 }
 
 // buildCSS minifies styles.css and lowers modern syntax (e.g. nesting) for the same browser
@@ -239,6 +259,7 @@ func service(w http.ResponseWriter, _ *http.Request) {
 	}{
 		Status: "Up & running",
 		Now:    time.Now().UTC().Format("2006-01-02T15:04:05.000Z"),
-		Routes: []string{"/traffic", "/v1/status", "/news", "/surface"},
+		Routes: []string{"/api/air", "/api/news", "/api/status", "/api/surface", "/api/traffic",
+			"/api/weather", "/api/v1/status"},
 	})
 }
