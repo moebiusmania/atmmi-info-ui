@@ -87,3 +87,20 @@ regenerate the PNGs if you change either.
 - Return non-nil empty slices from data functions so the JSON API emits `[]`, not `null`.
 - Tests are plain `testing` (no assertion library); template rendering is covered in
   `internal/web/view_test.go`.
+
+## Security
+
+Every change or addition to the code must be OWASP compliant (OWASP Top 10): review new code
+against it before considering the work done, and don't weaken the existing protections:
+
+- Keep TLS verification on for every upstream; never reintroduce `InsecureSkipVerify`.
+- Fetch upstreams only through `atm.Get`/`atm.GetJSON` (body size cap, timeout) and behind a
+  `cache`, so visitors can't multiply upstream traffic. Never build upstream URLs from user input.
+- Render HTML only through `html/template`; no `template.HTML`/`template.URL`/`template.JS` on
+  scraped or upstream data. New inline scripts must stay static (they are allowed by CSP hash);
+  new external origins need an explicit CSP entry in `contentSecurityPolicy`.
+- Keep the security headers (`server.secure`) and server timeouts; send generic error messages
+  to clients and log the details server-side.
+- Keep dependencies free of known vulnerabilities: run
+  `go run golang.org/x/vuln/cmd/govulncheck@latest ./...` after changing `go.mod`.
+- Keep the container hardened: non-root, read-only, no capabilities, base images pinned by digest.
