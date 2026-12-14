@@ -44,8 +44,9 @@ shared by the dashboard loader and the matching JSON endpoint (`jsonHandler(data
 transit, 5 min weather, 10 min air, 15 s after an error) and concurrent callers share one fetch,
 so visitors never multiply upstream requests. Cached values are shared — don't mutate them. The
 ATM homepage is fetched and parsed once (`atmHome` in `news.go`) for metro status, traffic and
-news. `GetV2Statuses` (giromilano JSON API) backs `/api/status` but is not shown on the
-dashboard; the dashboard uses the scraped `GetV1Statuses`.
+news. Metro status is the scraped
+`GetV1Statuses`. `GetV2Statuses` (giromilano JSON API, `/api/status`) is disabled because the API
+answers 403: `status_v2.go` is behind the `giromilano` build tag and its route is commented out.
 
 **Upstream HTTP.** All upstream requests go through `atm.Get`/`atm.GetJSON` (`internal/atm`), with
 `GetPage()` (ATM homepage HTML) and `GetAPI()` (giromilano JSON) on top. TLS certificates are

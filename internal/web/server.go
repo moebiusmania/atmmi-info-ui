@@ -77,7 +77,8 @@ func New(opts Options) (http.Handler, error) {
 	mux.HandleFunc("GET /assets/{file}", s.asset)
 	mux.Handle("GET /api/air", jsonHandler(data.GetAirQuality))
 	mux.Handle("GET /api/news", jsonHandler(data.GetAtmNews))
-	mux.Handle("GET /api/status", jsonHandler(data.GetV2Statuses))
+	// Disabled: giromilano answers 403 (see internal/data/status_v2.go).
+	// mux.Handle("GET /api/status", jsonHandler(data.GetV2Statuses))
 	mux.Handle("GET /api/surface", jsonHandler(data.GetSurfaceAlerts))
 	mux.Handle("GET /api/traffic", jsonHandler(data.GetTrafficNews))
 	mux.Handle("GET /api/weather", jsonHandler(data.GetWeather))
@@ -259,7 +260,7 @@ func service(w http.ResponseWriter, _ *http.Request) {
 	}{
 		Status: "Up & running",
 		Now:    time.Now().UTC().Format("2006-01-02T15:04:05.000Z"),
-		Routes: []string{"/api/air", "/api/news", "/api/status", "/api/surface", "/api/traffic",
-			"/api/weather", "/api/v1/status"},
+		Routes: []string{"/api/air", "/api/news", "/api/surface", "/api/traffic", "/api/weather",
+			"/api/v1/status"},
 	})
 }

@@ -1,3 +1,8 @@
+//go:build giromilano
+
+// Disabled: the giromilano API answers HTTP 403. This file is left out of the build unless the
+// "giromilano" tag is set; re-enabling it also needs the /api/status route in internal/web.
+
 package data
 
 import (

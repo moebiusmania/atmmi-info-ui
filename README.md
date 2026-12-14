@@ -23,7 +23,6 @@ APIs live under `/api/` (see `internal/web/server.go`).
 | **Route**        | **Description**                          |
 | ---------------- | ---------------------------------------- |
 | `/api/service`   | health check of the API                  |
-| `/api/status`    | current status of the M lines (JSON API) |
 | `/api/v1/status` | scraped line status from ATM homepage    |
 | `/api/traffic`   | planned traffic updates                  |
 | `/api/news`      | ATM news room                            |
@@ -35,7 +34,7 @@ APIs live under `/api/` (see `internal/web/server.go`).
 
 | **Data**                                         | **Source**                                                                                                                                                                      |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Metro status, traffic changes, news              | scraped from the [ATM homepage](https://www.atm.it/it/Pagine/default.aspx) and [GiroMilano](https://giromilano.atm.it/) API                                                     |
+| Metro status, traffic changes, news              | scraped from the [ATM homepage](https://www.atm.it/it/Pagine/default.aspx)                                                                                                      |
 | Surface line alerts                              | [alert.atm.it](https://alert.atm.it/it)                                                                                                                                         |
 | Weather (current, today's min/max, next 6 hours) | [Open-Meteo](https://open-meteo.com/) forecast API — free, no API key, data under [CC BY 4.0](https://open-meteo.com/en/license)                                                |
 | Air quality (PM10, PM2.5, NO₂, O₃)               | [ARPA Lombardia](https://www.arpalombardia.it/temi-ambientali/aria/) measurements via [Open Data Lombardia](https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi) |

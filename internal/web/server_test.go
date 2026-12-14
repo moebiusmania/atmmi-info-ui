@@ -67,3 +67,25 @@ func TestSecurityHeaders(t *testing.T) {
 		t.Errorf("HSTS sent over plain HTTP: %q", v)
 	}
 }
+
+// The giromilano API answers 403, so /api/status is not wired up.
+func TestGiromilanoStatusDisabled(t *testing.T) {
+	h, err := New(Options{
+		Templates: os.DirFS("../../templates"),
+		Assets:    os.DirFS("../../assets"),
+		Static:    os.DirFS("../../static"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/status", nil))
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("/api/status: status %d, want 404", rec.Code)
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/service", nil))
+	if strings.Contains(rec.Body.String(), `"/api/status"`) {
+		t.Errorf("/api/service still lists /api/status: %s", rec.Body)
+	}
+}
