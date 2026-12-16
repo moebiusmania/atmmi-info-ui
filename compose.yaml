@@ -26,6 +26,9 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+    dns:
+      - 9.9.9.9
+      - 149.112.112.112
     networks:
       - app
 
