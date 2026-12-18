@@ -1121,6 +1121,97 @@ img {
 	}
 }
 
+/* ---------- Claude Widgets ---------- */
+
+.widgets__intro {
+	margin: 0 0 0.875rem;
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+
+.prompt {
+	position: relative;
+
+	& .prompt__code {
+		display: block;
+		margin: 0;
+		padding: 0.75rem 0.875rem;
+		max-height: 3.9rem;
+		overflow: hidden;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: 0.75rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		transition: max-height 0.35s var(--ease-out);
+	}
+
+	/* fade out the last collapsed row */
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 1px 1px auto;
+		height: 3.9rem;
+		border-radius: var(--radius-control);
+		background: linear-gradient(to bottom, transparent 35%, var(--color-surface) 95%);
+		pointer-events: none;
+		transition: opacity 0.25s ease;
+	}
+
+	&[data-expanded="true"] {
+		& .prompt__code {
+			max-height: 26rem;
+			overflow: auto;
+		}
+
+		&::after {
+			opacity: 0;
+		}
+	}
+
+	& .prompt__actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.5rem;
+		margin-top: 0.625rem;
+	}
+
+	& .prompt__button {
+		padding: 0.3rem 0.75rem;
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
+		font-size: 0.75rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: transform 0.2s var(--ease-bounce), background 0.2s ease, color 0.2s ease;
+
+		&:hover {
+			border-color: var(--color-primary);
+			color: var(--color-primary);
+		}
+
+		&:active {
+			transform: scale(0.95);
+		}
+
+		&.prompt__button--primary {
+			border-color: transparent;
+			background: var(--color-primary);
+			color: #fff;
+
+			&:hover {
+				background: var(--color-primary-strong);
+				color: #fff;
+			}
+		}
+	}
+}
+
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {

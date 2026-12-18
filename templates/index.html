@@ -38,6 +38,7 @@
 						{{template "link_list" .News}}
 					{{template "card_close"}}
 					{{template "map" .}}
+					{{template "widgets" .}}
 				</div>
 			</main>
 			{{template "footer" .}}
@@ -271,6 +272,22 @@
 			<img loading="lazy" class="map__img" src="https://giromilano.atm.it/assets/images/schema_rete_metro.jpg" alt="Mappa linee metropolitana"/>
 			<span class="map__hint">Apri a schermo intero ↗</span>
 		</a>
+	{{template "card_close"}}
+{{end}}
+
+{{define "widgets"}}
+	{{template "card_open" .WidgetsCard}}
+		<p class="widgets__intro">
+			Claude ora permette di creare widget personalizzati per iOS e Android. Copia il prompt qui sotto, incollalo in Claude dal tuo telefono e ottieni un widget con lo stato delle linee metro.
+		</p>
+		<div class="prompt" data-expanded="false">
+			<pre class="prompt__code" id="widget-prompt" tabindex="0"><code>{{.WidgetPrompt}}</code></pre>
+			<div class="prompt__actions">
+				<button type="button" class="prompt__button" data-action="toggle" aria-expanded="false" aria-controls="widget-prompt">Espandi</button>
+				<button type="button" class="prompt__button prompt__button--primary" data-action="copy">Copia</button>
+			</div>
+			<script>(function(){var root=document.currentScript.parentElement,code=root.querySelector('code'),toggle=root.querySelector('[data-action=toggle]'),copy=root.querySelector('[data-action=copy]'),timer;toggle.addEventListener('click',function(){var open=root.dataset.expanded!=='true';root.dataset.expanded=String(open);toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'Comprimi':'Espandi';});function done(ok){copy.textContent=ok?'Copiato ✓':'Copia non riuscita';clearTimeout(timer);timer=setTimeout(function(){copy.textContent='Copia';},2000);}function fallback(text){var area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(area);done(ok);}copy.addEventListener('click',function(){var text=code.textContent;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true);},function(){fallback(text);});}else{fallback(text);}});})();</script>
+		</div>
 	{{template "card_close"}}
 {{end}}
 

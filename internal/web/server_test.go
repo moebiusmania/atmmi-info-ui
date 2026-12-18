@@ -28,8 +28,8 @@ func TestCSPCoversInlineScripts(t *testing.T) {
 	}
 	csp := contentSecurityPolicy(hashes)
 	scripts := inlineScript.FindAllStringSubmatch(buf.String(), -1)
-	if len(scripts) != 3 {
-		t.Fatalf("found %d inline scripts, want 3", len(scripts))
+	if len(scripts) != 4 {
+		t.Fatalf("found %d inline scripts, want 4", len(scripts))
 	}
 	for _, m := range scripts {
 		sum := sha256.Sum256([]byte(m[1]))

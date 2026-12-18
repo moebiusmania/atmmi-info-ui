@@ -127,3 +127,26 @@ func TestRenderData(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderWidgetsCard(t *testing.T) {
+	tmpl, _, err := parseTemplates(os.DirFS("../../templates"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := newPageData(data.DashboardData{}, time.Now())
+	p.WidgetPrompt = "Create a widget <your-dashboard-host>\nsecond line"
+	var buf bytes.Buffer
+	if err := tmpl.Execute(&buf, p); err != nil {
+		t.Fatal(err)
+	}
+	html := buf.String()
+	for _, want := range []string{
+		`<h2 class="card__title">Claude Widgets</h2>`,
+		`<code>Create a widget &lt;your-dashboard-host&gt;` + "\n" + `second line</code>`,
+		`data-action="copy"`, `data-action="toggle"`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("page does not contain %q", want)
+		}
+	}
+}

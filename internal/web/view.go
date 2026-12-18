@@ -94,6 +94,9 @@ type pageData struct {
 	News     linkList
 
 	MapCard card
+
+	WidgetsCard  card
+	WidgetPrompt string
 }
 
 const alertStatuses = "tratta sospesa|rallentata"
@@ -336,6 +339,8 @@ func newPageData(d data.DashboardData, now time.Time) pageData {
 		NewsCard: card{ID: "news", Title: "ATM informa", Icon: "📰", Index: 5},
 
 		MapCard: card{ID: "map", Title: "Mappa metropolitana", Icon: "🗺️", Index: 6},
+
+		WidgetsCard: card{ID: "widgets", Title: "Claude Widgets", Icon: "🧩", Index: 7},
 	}
 
 	for _, item := range d.StatusV1.Value {

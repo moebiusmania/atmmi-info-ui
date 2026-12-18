@@ -23,6 +23,11 @@ import (
 //go:embed assets static templates
 var files embed.FS
 
+// widgetPrompt is the prompt shown (and copyable) in the "Claude Widgets" card.
+//
+//go:embed widget_prompt.md
+var widgetPrompt string
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -58,6 +63,8 @@ func main() {
 		Assets:    sub("assets"),
 		Static:    sub("static"),
 		Dev:       *dev,
+
+		WidgetPrompt: widgetPrompt,
 	})
 	if err != nil {
 		log.Fatal(err)

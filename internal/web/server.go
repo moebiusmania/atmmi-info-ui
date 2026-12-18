@@ -42,6 +42,8 @@ type Options struct {
 	// Dev reloads templates and styles on every request and skips the service worker, whose cache
 	// would otherwise serve stale pages while editing.
 	Dev bool
+	// WidgetPrompt is the text of the "Claude Widgets" card.
+	WidgetPrompt string
 }
 
 type build struct {
@@ -168,6 +170,7 @@ func (s *server) index(w http.ResponseWriter, r *http.Request) {
 	p.Stylesheet = b.css.path
 	p.LogoSrc = b.logo
 	p.RegisterSW = !s.opts.Dev
+	p.WidgetPrompt = s.opts.WidgetPrompt
 
 	var buf bytes.Buffer
 	if err := b.tmpl.Execute(&buf, p); err != nil {
