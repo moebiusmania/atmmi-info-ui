@@ -82,6 +82,10 @@ container; the published address is configurable:
 | `ATMMI_PORT`   | `3201`          | Host port                                      |
 | `ATMMI_SUBNET` | `172.29.0.0/24` | Dedicated bridge subnet                        |
 
+The container is capped at 128 MB of memory, 0.5 CPU and 100 processes. Its health check runs the
+binary's own `-healthcheck` flag (`/usr/local/bin/atmmi-info-ui -healthcheck`), which probes the
+local server, since the distroless image has no shell or `curl`.
+
 The image is a CGO-free static binary on `gcr.io/distroless/static-debian13:nonroot`, so it can also
 be run without Compose:
 
